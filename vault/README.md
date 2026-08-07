@@ -1,33 +1,61 @@
-# HIKING — Vault della Conoscenza
+# Archivio — contro il nozionismo
 
-> "Non tutti quelli che vagano sono perduti." Ma qui, per fortuna, c'è una mappa.
+> Solo chi viene a conoscenza di qualcosa può contestualizzare l'informazione generica X.
+> Le informazioni hanno un valore *funzionale*, relativo a dove vengono usate.
 
-Questo vault Obsidian usa l'escursionismo come metafora per l'apprendimento: **studiare è scalare una montagna**, un sentiero alla volta, con soste, deviazioni e qualche vetta raggiunta.
+Questo vault non è una raccolta di appunti: è un **archivio alfanumerico** costruito col metodo Zettelkasten (letteralmente "scatola di schede"), pensato per un obiettivo preciso — trasformare nozioni isolate in conoscenza collegata e utilizzabile.
 
-## Come è organizzato
+## Il problema che risolve
 
-| Cartella | Cosa contiene | Analogia |
+Una nozione presa da sola (una data, una definizione, un fatto) non vale niente: è intercambiabile, dimenticabile, morta. Diventa conoscenza solo quando:
+1. la **riformuli con parole tue** (se non riesci, non l'hai capita — l'hai solo copiata),
+2. la **colleghi** ad altro che già sai,
+3. sai dire **dove/quando ti serve** (il suo valore funzionale, il contesto d'uso).
+
+Ogni nota permanente in questo archivio è costretta a fare tutte e tre le cose. Non esistono note "sospese" senza collegamenti: se una nota non si collega a nulla, non è ancora conoscenza — è ancora una nozione grezza, e va lasciata nell'Inbox finché non matura.
+
+## Struttura
+
+| Cartella | Cosa contiene | Ruolo |
 |---|---|---|
-| `00 - Basecamp` | Note giornaliere, punto di partenza di ogni sessione | Il campo base da cui parti ogni giorno |
-| `01 - Trailhead (Inbox)` | Idee, appunti grezzi, cose da approfondire | L'imbocco del sentiero, prima di partire |
-| `02 - Sentieri in corso` | Argomenti/percorsi di apprendimento attivi | I sentieri che stai percorrendo ora |
-| `03 - Vette raggiunte` | Concetti consolidati, note "finite" e rifinite | Le vette conquistate |
-| `04 - Rifugi (Risorse)` | Libri, articoli, corsi, link, riferimenti | I rifugi dove ti rifornisci di materiale |
-| `05 - Mappe (MOC)` | Mappe di contenuto che collegano tutto | Le mappe generali del territorio |
-| `Templates` | Modelli per nuove note | L'attrezzatura da portare con te |
+| `Inbox/` | Appunti grezzi, catturati al volo | Materiale non ancora processato — di passaggio |
+| `Fonti/` | Una nota per ogni fonte (libro, articolo, corso...) | Ancora la conoscenza a *dove* viene da |
+| `Archivio/` | Le note permanenti, con ID alfanumerico | Il vero archivio: atomico, collegato, ricercabile |
+| `Templates/` | Modelli per i tre tipi di nota | Attrezzi per non deviare dal metodo |
 
-## Flusso di lavoro consigliato
+`Indice.md` (nella radice) è il punto di ingresso: la mappa dei rami principali dell'archivio.
 
-1. **Trailhead** — butta giù l'idea grezza appena ti viene in mente, senza filtri.
-2. **Sentieri in corso** — quando un'idea diventa un percorso di studio vero e proprio, promuovila qui usando il template `Template - Sentiero`.
-3. **Vette raggiunte** — quando senti di aver capito davvero un argomento, scrivi la nota di sintesi finale con `Template - Vetta` e collegala alla mappa generale.
-4. **Mappe (MOC)** — ogni tanto rivedi `Mappa generale.md` per orientarti e collegare i pezzi sparsi.
-5. **Basecamp** — ogni giorno (o sessione di studio) apri una nota giornaliera per tracciare cosa hai fatto.
+## Il sistema di ID alfanumerico
 
-## Setup consigliato in Obsidian
+Ogni nota permanente in `Archivio/` ha un ID che ne fissa la posizione concettuale, **non** la sua posizione in una cartella. Le cartelle tematiche non esistono apposta: la struttura vive nei link, non nel filesystem.
 
-- Plugin core attivati: Daily notes, Templates, Backlinks, Graph view, Outline.
-- Le note giornaliere si creano in `00 - Basecamp` usando `Templates/Template - Nota giornaliera.md`.
-- Usa i tag `#sentiero`, `#vetta`, `#risorsa`, `#inbox` per filtrare rapidamente nella ricerca e nel graph view.
+Regola di costruzione dell'ID:
+- Un ramo principale nuovo → numero progressivo: `1`, `2`, `3`...
+- Una nota che approfondisce/deriva direttamente da un'altra → aggiungi una lettera: `1a`, `1b`, `1c`...
+- Un ulteriore livello di approfondimento → aggiungi un numero: `1a1`, `1a2`...
+- E così via, alternando lettera/numero: `1a1a`, `1a1b`...
 
-Apri questa cartella (`vault/`) come vault in Obsidian: *File → Open folder as vault*.
+```
+1        - Conoscenza e nozionismo
+  1a     - Valore funzionale dell'informazione
+  1b     - Contestualizzazione vs nozione isolata
+    1b1  - ...
+2        - (prossimo ramo principale)
+```
+
+**Regola fondamentale: un ID, una volta assegnato, non si rinumera mai.** Se in futuro vuoi inserire una nota concettualmente "tra" due che esistono già, non rinumeri tutto: le assegni comunque un ID figlio (es. tra `1` e `2` nasce `1z` o un figlio di uno dei due), perché in un archivio che cresce nel tempo la stabilità dei riferimenti conta più dell'ordine perfetto.
+
+## Flusso di lavoro
+
+1. **Cattura** — un'idea, una lettura, un dubbio finiscono subito in `Inbox/` con `Template - Appunto veloce`. Zero filtro, zero struttura: l'importante è non perderla.
+2. **Ancora alla fonte** — se l'idea viene da un libro/articolo/corso, crea (o aggiorna) una nota in `Fonti/` con `Template - Fonte`. Qui riassumi *con parole tue*, mai copia-incolla.
+3. **Processa** — entro pochi giorni, ogni appunto in Inbox va trasformato in una o più note permanenti in `Archivio/` (`Template - Nota permanente`), oppure scartato se non regge. Una nota grezza che resta in Inbox per settimane è nozionismo non ancora smaltito.
+4. **Collega** — ogni nota permanente deve avere almeno: un genitore/contesto d'origine, e un collegamento non gerarchico ad almeno un'altra nota esistente. Se non trovi nessun collegamento sensato, probabilmente la nota è ancora troppo grezza o troppo generica.
+5. **Rivedi** — ogni tanto apri `Indice.md` e il Graph View di Obsidian: i "buchi" (note isolate, rami senza figli da mesi) sono il segnale di dove il nozionismo si è insinuato.
+
+## Regole anti-nozionismo (da rispettare in ogni nota permanente)
+
+- **Mai copiare la fonte parola per parola.** Se non sai riformularlo, non lo sai ancora.
+- **Ogni nota risponde anche a "dove mi serve?"**, non solo a "cos'è?". Una nozione senza contesto d'uso è morta.
+- **Una nota, un'idea sola.** Se una nota parla di due concetti, dividila: l'atomicità è ciò che rende i collegamenti precisi invece che vaghi.
+- **Niente nota senza almeno un collegamento.** Le note isolate vanno o collegate o rimandate all'Inbox.
