@@ -45,6 +45,21 @@ Regola di costruzione dell'ID:
 
 **Regola fondamentale: un ID, una volta assegnato, non si rinumera mai.** Se in futuro vuoi inserire una nota concettualmente "tra" due che esistono già, non rinumeri tutto: le assegni comunque un ID figlio (es. tra `1` e `2` nasce `1z` o un figlio di uno dei due), perché in un archivio che cresce nel tempo la stabilità dei riferimenti conta più dell'ordine perfetto.
 
+### Sezioni come blocchi di ID riservati
+
+Niente sottocartelle per ambito (scientifico, tecnico-scientifico, ecc.): appesantirebbero il filesystem e renderebbero ambigua una nota che appartiene a più ambiti. Al posto delle cartelle, ogni macro-ambito riceve un **blocco di numeri di primo livello riservato**, così l'ID stesso dice subito a che sezione appartiene una nota, restando comunque un archivio unico e liberamente collegabile.
+
+| Blocco | Sezione |
+|---|---|
+| 1–9 | Meta / Metodo (riflessioni sul sistema stesso) |
+| 10–19 | Scientifico |
+| 20–29 | Tecnico-scientifico |
+| 30–39 | *(libero per la prossima sezione)* |
+
+I figli di una nota (`12a`, `12a1`...) restano sempre dentro il blocco del genitore, indipendentemente da quanto si approfondisca. Se un blocco si riempie (più di 9 rami di primo livello), si apre semplicemente la prossima decina libera e si aggiorna la legenda qui e in `Indice.md` — non si spostano mai gli ID già assegnati.
+
+Una nota tecnica può linkare liberamente una nota scientifica o una nota meta: il blocco indica solo la provenienza concettuale primaria, non un confine rigido.
+
 ## Flusso di lavoro
 
 1. **Cattura** — un'idea, una lettura, un dubbio finiscono subito in `Inbox/` con `Template - Appunto veloce`. Zero filtro, zero struttura: l'importante è non perderla.
