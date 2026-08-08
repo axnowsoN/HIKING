@@ -3,3 +3,7 @@ attivita.csv
 __pycache__/
 .venv/
 *.pyc
+
+# Obsidian local config (workspace, cache, plugin state)
+Biochimica-Vault/.obsidian/workspace*.json
+Biochimica-Vault/.obsidian/cache
