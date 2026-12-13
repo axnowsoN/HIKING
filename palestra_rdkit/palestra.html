@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palestra RDKit</title>
+<meta name="claude:search" content="Palestra di esercizi per imparare RDKit in Python direttamente nel browser, in cinque lezioni: SMILES, descrittori, SMARTS, reaction SMARTS, liste e pandas. Si scrive il codice in un editor, lo si esegue e si vede l'output con il disegno delle molecole. Gli indizi si sbloccano uno alla volta, senza soluzioni pronte. Simile a un notebook di chimica computazionale per studenti.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#15181d,#e9ecf1);--soft:light-dark(#5b6472,#9aa4b2);
+--band:light-dark(#1d3fcf,#18308f);--bandink:#fff;--line:light-dark(#dfe3ea,#2a313b);
+--card:light-dark(#f4f6fa,#171c23);--red:light-dark(#d9302b,#ff5a4f);--code:light-dark(#fbfcfe,#12161c);--err:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d3fcf,#8fa8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+header{background:var(--band);color:var(--bandink);padding:22px 16px 0}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:700}
+.sub{margin:0 0 16px;opacity:.9;max-width:62ch}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;min-height:44px;border-radius:10px 10px 0 0;font-weight:600;opacity:.85}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+nav a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{padding:18px 16px 40px}
+.grid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}}
+h2{font-size:26px;line-height:1.15;margin:0 0 4px}
+.lead{color:var(--soft);margin:0 0 14px}
+.mols{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.mols figure{flex:none;margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 4px 6px;text-align:center;color:#15181d;font-size:13px}
+.mols svg{display:block;width:150px;height:110px}
+.jump{margin:0 0 14px}@media(min-width:960px){.jump{display:none}}
+.ex{border-top:1px solid var(--line);padding:12px 0}
+.ex h3{font-size:16px;margin:0 0 4px}
+.ex p{margin:0 0 8px}
+.hint{background:var(--card);border-left:4px solid var(--ok);padding:8px 12px;border-radius:0 8px 8px 0;margin:6px 0;font-size:15px}
+button{font:600 15px/1 "IBM Plex Sans",sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:0 14px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.hb{min-height:38px;font-size:14px}
+.run{background:var(--red);border-color:var(--red);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.bar .sp{flex:1}
+.status{font-size:14px;color:var(--soft)}
+.status b{color:var(--ink)}
+.ed{display:flex;border:1px solid var(--line);border-radius:12px;background:var(--code);overflow:hidden}
+.gut,textarea{font:15px/1.5 "IBM Plex Mono",ui-monospace,monospace;padding:12px 8px}
+.gut{color:var(--soft);text-align:right;user-select:none;white-space:pre;overflow:hidden;min-width:2.6em;border-right:1px solid var(--line);opacity:.7}
+textarea{flex:1;border:0;background:transparent;color:var(--ink);resize:vertical;min-height:300px;white-space:pre;overflow:auto;tab-size:4;font-size:16px;line-height:1.5}
+.gut{font-size:16px}
+textarea:focus{outline:none}
+.keys{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+.keys button{flex:none;font-family:"IBM Plex Mono",monospace;min-width:44px;padding:0 10px}
+.out{border:1px solid var(--line);border-radius:12px;background:var(--code);padding:12px;min-height:120px;font:14px/1.5 "IBM Plex Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.out .e{color:var(--err)}
+.out .i{color:var(--soft);font-family:"IBM Plex Sans",sans-serif}
+.out figure{margin:8px 0;background:#fff;border-radius:10px;display:inline-block;padding:4px;color:#15181d;text-align:center;font:13px "IBM Plex Sans",sans-serif;max-width:100%}
+.out figure svg{display:block;max-width:100%;height:auto}
+h4{margin:18px 0 6px;font-size:15px}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details p,details li{color:var(--soft);font-size:15px}
+.note{font-size:13px;color:var(--soft);margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Palestra RDKit</h1>
+<p class="sub">Python e RDKit nel browser: scrivi il codice, eseguilo e guarda le molecole. Gli indizi si sbloccano uno alla volta.</p>
+<nav id="nav" aria-label="Lezioni"></nav>
+</div></header>
+<main><div class="wrap grid">
+<section class="side" id="side" aria-label="Esercizi"></section>
+<section aria-label="Editor">
+<div class="bar"><span class="status" id="status">Preparo Python e RDKit…</span></div>
+<div class="ed"><div class="gut" id="gut">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Il tuo codice Python"></textarea></div>
+<div class="keys" id="keys" aria-label="Tasti rapidi"></div>
+<div class="bar">
+<button class="run" id="run" disabled>Esegui ▶</button>
+<button id="copy">Copia codice e risultato</button>
+<span class="sp"></span>
+<button id="clear">Svuota output</button>
+</div>
+<h4>Output</h4>
+<div class="out" id="out" aria-live="polite"><span class="i">Qui compaiono i print, gli errori e i disegni delle molecole.</span></div>
+<p class="note">Su computer: Ctrl+Invio esegue. Il codice resta salvato in questo browser, lezione per lezione. Per farti correggere, tocca “Copia codice e risultato” e incollalo in chat.</p>
+<details>
+<summary>Come funziona questa palestra</summary>
+<p>Il pacchetto RDKit per Python non gira nel browser. Qui Python gira con Pyodide, e un modulo <code>rdkit</code> fatto apposta per la palestra traduce le chiamate verso RDKit.js, cioè lo stesso RDKit compilato per il web (versione 2026.09.3). I risultati (SMILES canonici, masse, logP, sottostrutture, reazioni) vengono dal vero motore RDKit, e i messaggi di errore sono gli stessi.</p>
+<p>Disponibili: <code>Chem.MolFromSmiles</code>, <code>MolFromSmarts</code>, <code>MolToSmiles</code>, <code>CanonSmiles</code>, <code>AddHs</code>, <code>RemoveHs</code>, <code>MolToInchi</code>, <code>MolToInchiKey</code>, <code>SanitizeMol</code>; sui Mol: <code>GetNumAtoms</code>, <code>GetNumHeavyAtoms</code>, <code>GetNumBonds</code>, <code>GetAtoms</code>, <code>GetBonds</code>, <code>GetAtomWithIdx</code>, <code>HasSubstructMatch</code>, <code>GetSubstructMatch(es)</code>; <code>Descriptors</code> (MolWt, ExactMolWt, MolLogP, MolMR, TPSA, NumHDonors, NumHAcceptors, NumRotatableBonds, HeavyAtomCount, RingCount, NumAromaticRings, NumHeteroatoms, FractionCSP3), <code>Crippen</code>, <code>Lipinski</code>, <code>rdMolDescriptors.CalcMolFormula</code>; <code>AllChem.ReactionFromSmarts</code> e <code>RunReactants</code>; <code>Draw.MolToFile</code>, <code>MolToImage</code> (anche con <code>highlightAtoms</code>), <code>MolsToGridImage</code>. E poi pandas e numpy.</p>
+<p>Differenze dal vero RDKit: i disegni compaiono qui sotto invece di essere salvati su disco, e le funzioni non elencate non ci sono. Se un esercizio ne richiede una mancante, dimmelo in chat.</p>
+</details>
+</section>
+</div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2026.9.3/dist/RDKit_minimal.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js"></script>
+<script type="text/x-python" id="shim">
+import sys, types, json, linecache, traceback
+import js
+
+R = js.RDKitLib
+_log = R.set_log_capture("rdApp.*")
+_SYM = ("* H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr "
+        "Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu "
+        "Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn").split()
+
+def _null(x):
+    return x is None or type(x).__name__ == "JsNull"
+
+def _flush():
+    b = _log.get_buffer()
+    if b:
+        sys.stderr.write(b)
+        _log.clear_buffer()
+
+class ArgumentError(Exception):
+    pass
+ArgumentError.__module__ = "Boost.Python"
+
+def _need_mol(x, where, sig, pre=""):
+    if not isinstance(x, Mol):
+        raise ArgumentError(f"Python argument types in\n    {where}({pre}{type(x).__name__})\ndid not match C++ signature:\n    {sig}")
+
+def _need_str(x):
+    if not isinstance(x, str):
+        raise TypeError("No registered converter was able to produce a C++ rvalue of type std::string "
+                        f"from this Python object of type {type(x).__name__}")
+
+class Atom:
+    def __init__(self, mol, idx):
+        self._m, self._i, self._d = mol, idx, mol._atoms()[idx]
+    def GetIdx(self): return self._i
+    def GetAtomicNum(self): return self._d["z"]
+    def GetSymbol(self): return _SYM[self._d["z"]] if self._d["z"] < len(_SYM) else "?"
+    def GetFormalCharge(self): return self._d["chg"]
+    def GetNumImplicitHs(self): return self._d["impHs"]
+    def GetTotalNumHs(self):
+        return self._d["impHs"] + sum(1 for n in self.GetNeighbors() if n.GetAtomicNum() == 1)
+    def GetIsAromatic(self): return self._i in self._m._arom()[0]
+    def GetNeighbors(self):
+        return tuple(Atom(self._m, b["atoms"][1] if b["atoms"][0] == self._i else b["atoms"][0])
+                     for b in self._m._bonds() if self._i in b["atoms"])
+    def GetDegree(self): return len(self.GetNeighbors())
+    def __repr__(self): return "<rdkit.Chem.rdchem.Atom object>"
+
+_BT = {1: "SINGLE", 2: "DOUBLE", 3: "TRIPLE", 0: "ZERO"}
+class Bond:
+    def __init__(self, mol, idx):
+        self._m, self._i, self._d = mol, idx, mol._bonds()[idx]
+    def GetIdx(self): return self._i
+    def GetBeginAtomIdx(self): return self._d["atoms"][0]
+    def GetEndAtomIdx(self): return self._d["atoms"][1]
+    def GetIsAromatic(self): return self._i in self._m._arom()[1]
+    def GetBondType(self): return "AROMATIC" if self.GetIsAromatic() else _BT.get(self._d["bo"], "OTHER")
+    def GetBondTypeAsDouble(self): return 1.5 if self.GetIsAromatic() else float(self._d["bo"])
+    def __repr__(self): return "<rdkit.Chem.rdchem.Bond object>"
+
+class Mol:
+    def __init__(self, jm, query=False):
+        self._jm, self._q, self._j, self._ds = jm, query, None, None
+    def __repr__(self): return f"<rdkit.Chem.rdchem.Mol object at {hex(id(self))}>"
+    def _json(self):
+        if self._j is None:
+            d = json.loads(self._jm.get_json())
+            m = d["molecules"][0]
+            da, db = d["defaults"]["atom"], d["defaults"]["bond"]
+            atoms = [{**da, **a} for a in m.get("atoms", [])]
+            bonds = [{**db, **b} for b in m.get("bonds", [])]
+            ext = next((e for e in m.get("extensions", []) if e.get("name") == "rdkitRepresentation"), {})
+            self._j = (atoms, bonds, (set(ext.get("aromaticAtoms", [])), set(ext.get("aromaticBonds", []))))
+        return self._j
+    def _atoms(self): return self._json()[0]
+    def _bonds(self): return self._json()[1]
+    def _arom(self): return self._json()[2]
+    def _desc(self):
+        if self._ds is None:
+            self._ds = json.loads(self._jm.get_descriptors())
+        return self._ds
+    def GetNumAtoms(self, onlyExplicit=True):
+        n = self._jm.get_num_atoms()
+        return n if onlyExplicit else n + sum(a["impHs"] for a in self._atoms())
+    def GetNumHeavyAtoms(self): return sum(1 for a in self._atoms() if a["z"] > 1)
+    def GetNumBonds(self): return self._jm.get_num_bonds()
+    def GetAtoms(self): return tuple(Atom(self, i) for i in range(len(self._atoms())))
+    def GetBonds(self): return tuple(Bond(self, i) for i in range(len(self._bonds())))
+    def GetAtomWithIdx(self, i):
+        if not 0 <= i < len(self._atoms()):
+            raise RuntimeError("Range Error\n\tidx\n\tViolation occurred on line 0 in file Code/GraphMol/ROMol.cpp")
+        return Atom(self, i)
+    def _chk(self, q, name):
+        _need_mol(q, f"Mol.{name}", f"{name}(RDKit::ROMol self, RDKit::ROMol query, bool useChirality=False)", "Mol, ")
+    def HasSubstructMatch(self, query, useChirality=False):
+        self._chk(query, "HasSubstructMatch")
+        return len(json.loads(self._jm.get_substruct_match(query._jm)).get("atoms", [])) > 0
+    def GetSubstructMatch(self, query, useChirality=False):
+        self._chk(query, "GetSubstructMatch")
+        return tuple(json.loads(self._jm.get_substruct_match(query._jm)).get("atoms", []))
+    def GetSubstructMatches(self, query, uniquify=True, useChirality=False, maxMatches=1000):
+        self._chk(query, "GetSubstructMatches")
+        r = json.loads(self._jm.get_substruct_matches(query._jm))
+        if isinstance(r, dict):
+            r = [r] if r.get("atoms") else []
+        return tuple(tuple(x["atoms"]) for x in r[:maxMatches])
+
+def _mk(jm, query=False):
+    _flush()
+    if _null(jm) or not jm.is_valid():
+        return None
+    return Mol(jm, query)
+
+def MolFromSmiles(SMILES, sanitize=True):
+    _need_str(SMILES)
+    return _mk(R.get_mol(SMILES))
+
+def MolFromSmarts(SMARTS, mergeHs=False):
+    _need_str(SMARTS)
+    return _mk(R.get_qmol(SMARTS), True)
+
+def MolFromMolBlock(molBlock, sanitize=True, removeHs=True):
+    _need_str(molBlock)
+    return _mk(R.get_mol(molBlock))
+
+_SIG = "MolToSmiles(RDKit::ROMol mol, bool isomericSmiles=True, bool kekuleSmiles=False, int rootedAtAtom=-1, bool canonical=True, ...)"
+def MolToSmiles(mol, isomericSmiles=True, kekuleSmiles=False, rootedAtAtom=-1, canonical=True, **kw):
+    _need_mol(mol, "rdkit.Chem.rdmolfiles.MolToSmiles", _SIG)
+    return mol._jm.get_smiles(json.dumps({"canonical": bool(canonical)}))
+
+def MolToSmarts(mol, isomericSmiles=True):
+    _need_mol(mol, "rdkit.Chem.rdmolfiles.MolToSmarts", "MolToSmarts(RDKit::ROMol mol, bool isomericSmiles=True)")
+    return mol._jm.get_smarts()
+
+def MolToMolBlock(mol, includeStereo=True, confId=-1, kekulize=True):
+    _need_mol(mol, "rdkit.Chem.rdmolfiles.MolToMolBlock", "MolToMolBlock(RDKit::ROMol mol, ...)")
+    return mol._jm.get_molblock()
+
+def MolToInchi(mol, options=""):
+    _need_mol(mol, "rdkit.Chem.inchi.MolToInchi", "MolToInchi(RDKit::ROMol mol, ...)")
+    return mol._jm.get_inchi()
+
+def MolToInchiKey(mol, options=""):
+    return R.get_inchikey_for_inchi(MolToInchi(mol))
+
+def CanonSmiles(smi, useChiral=1):
+    m = MolFromSmiles(smi)
+    if m is None:
+        raise ValueError(f"SMILES Parse Error: {smi}")
+    return MolToSmiles(m)
+
+def AddHs(mol, explicitOnly=False, addCoords=False):
+    _need_mol(mol, "rdkit.Chem.rdmolops.AddHs", "AddHs(RDKit::ROMol mol, bool explicitOnly=False, bool addCoords=False, ...)")
+    c = mol._jm.copy(); c.add_hs_in_place()
+    return Mol(c)
+
+def RemoveHs(mol, implicitOnly=False, updateExplicitCount=False, sanitize=True):
+    _need_mol(mol, "rdkit.Chem.rdmolops.RemoveHs", "RemoveHs(RDKit::ROMol mol, ...)")
+    c = mol._jm.copy(); c.remove_hs_in_place()
+    return Mol(c)
+
+class _Flags:
+    def __repr__(self): return "rdkit.Chem.rdmolops.SanitizeFlags.SANITIZE_NONE"
+    __str__ = lambda self: "SANITIZE_NONE"
+    def __eq__(self, o): return o == 0 or isinstance(o, _Flags)
+    def __hash__(self): return 0
+
+def SanitizeMol(mol, sanitizeOps=None, catchErrors=False):
+    _need_mol(mol, "rdkit.Chem.rdmolops.SanitizeMol", "SanitizeMol(RDKit::ROMol {lvalue} mol, ...)")
+    c = R.get_mol(mol._jm.get_molblock())
+    _flush()
+    if _null(c) or not c.is_valid():
+        raise ValueError("Sanitization error: la molecola non è chimicamente valida")
+    mol._jm, mol._j, mol._ds = c, None, None
+    return _Flags()
+
+def _mod(name, **attrs):
+    m = types.ModuleType(name)
+    m.__dict__.update(attrs)
+    sys.modules[name] = m
+    return m
+
+def _d(key, fn):
+    def f(mol, *a, **k):
+        _need_mol(mol, f"rdkit.Chem.rdMolDescriptors.{fn}", f"{fn}(RDKit::ROMol mol, ...)")
+        return float(mol._desc()[key])
+    return f
+def _di(key, fn):
+    g = _d(key, fn)
+    return lambda mol, *a, **k: int(g(mol))
+
+MolWt = _d("amw", "_CalcMolWt"); ExactMolWt = _d("exactmw", "CalcExactMolWt")
+MolLogP = _d("CrippenClogP", "CalcCrippenDescriptors"); MolMR = _d("CrippenMR", "CalcCrippenDescriptors")
+TPSA = _d("tpsa", "CalcTPSA"); FractionCSP3 = _d("FractionCSP3", "CalcFractionCSP3")
+NumHDonors = _di("NumHBD", "CalcNumHBD"); NumHAcceptors = _di("NumHBA", "CalcNumHBA")
+NumRotatableBonds = _di("NumRotatableBonds", "CalcNumRotatableBonds")
+HeavyAtomCount = _di("NumHeavyAtoms", "CalcNumHeavyAtoms"); RingCount = _di("NumRings", "CalcNumRings")
+NumAromaticRings = _di("NumAromaticRings", "CalcNumAromaticRings"); NumHeteroatoms = _di("NumHeteroatoms", "CalcNumHeteroatoms")
+
+def CalcMolFormula(mol):
+    _need_mol(mol, "rdkit.Chem.rdMolDescriptors.CalcMolFormula", "CalcMolFormula(RDKit::ROMol mol, ...)")
+    cnt, chg = {}, 0
+    for a in mol._atoms():
+        s = _SYM[a["z"]] if a["z"] < len(_SYM) else "?"
+        cnt[s] = cnt.get(s, 0) + 1
+        if a["impHs"]:
+            cnt["H"] = cnt.get("H", 0) + a["impHs"]
+        chg += a["chg"]
+    order = (["C", "H"] if "C" in cnt else []) + sorted(k for k in cnt if not ("C" in cnt and k in ("C", "H")))
+    f = "".join(k + (str(cnt[k]) if cnt[k] > 1 else "") for k in order)
+    if chg:
+        f += ("+" if chg > 0 else "-") + (str(abs(chg)) if abs(chg) > 1 else "")
+    return f
+
+class ChemicalReaction:
+    def __init__(self, jr, smarts):
+        self._jr = jr
+        left, _, right = smarts.partition(">>")
+        self._nr, self._np = _count(left), _count(right)
+    def GetNumReactantTemplates(self): return self._nr
+    def GetNumProductTemplates(self): return self._np
+    def RunReactants(self, reactants, maxProducts=1000):
+        if not isinstance(reactants, (tuple, list)):
+            raise ArgumentError("Python argument types in\n    ChemicalReaction.RunReactants(ChemicalReaction, "
+                                f"{type(reactants).__name__})\ndid not match C++ signature:\n    RunReactants(RDKit::ChemicalReaction self, tuple reactants, unsigned int maxProducts=1000)")
+        for r in reactants:
+            _need_mol(r, "ChemicalReaction.RunReactants", "RunReactants(RDKit::ChemicalReaction self, tuple reactants, ...)")
+        if len(reactants) != self._nr:
+            raise ValueError("ChemicalParserException: Number of reactants provided does not match number of reactant templates.")
+        ml = R.MolList.new()
+        for r in reactants:
+            ml.append(r._jm)
+        res = self._jr.run_reactants(ml, maxProducts)
+        out = []
+        for i in range(res.size()):
+            row = res.get(i)
+            out.append(tuple(Mol(row.at(j)) for j in range(row.size())))
+        _flush()
+        return tuple(out)
+    def __repr__(self): return "<rdkit.Chem.rdChemReactions.ChemicalReaction object>"
+
+def _count(side):
+    if not side.strip():
+        return 0
+    depth, n = 0, 1
+    for ch in side:
+        if ch in "([": depth += 1
+        elif ch in ")]": depth -= 1
+        elif ch == "." and depth == 0: n += 1
+    return n
+
+def ReactionFromSmarts(SMARTS, replacements={}, useSmiles=False):
+    _need_str(SMARTS)
+    jr = R.get_rxn(SMARTS)
+    buf = _log.get_buffer(); _log.clear_buffer()
+    if _null(jr) or ">" not in SMARTS:
+        raise ValueError("ChemicalParserException: " + (buf.strip() or f"failed to parse reaction SMARTS: {SMARTS}"))
+    if buf: sys.stderr.write(buf)
+    return ChemicalReaction(jr, SMARTS)
+
+def _svg(mol, size=(300, 300), highlightAtoms=None, legend=""):
+    w, h = int(size[0]), int(size[1])
+    d = {"width": w, "height": h}
+    if legend: d["legend"] = str(legend)
+    if highlightAtoms:
+        d["atoms"] = [int(i) for i in highlightAtoms]
+        return mol._jm.get_svg_with_highlights(json.dumps(d))
+    if legend:
+        return mol._jm.get_svg_with_highlights(json.dumps(d))
+    return mol._jm.get_svg(w, h)
+
+class _Image:
+    def __init__(self, svg, size): self._svg, self.size = svg, size
+    def save(self, fp, *a, **k): js.mostraSvg(self._svg, f"salvata come {fp}")
+    def show(self, *a, **k): js.mostraSvg(self._svg, "")
+    def __repr__(self): return f"<PIL.PngImagePlugin.PngImageFile image mode=RGBA size={self.size[0]}x{self.size[1]}>"
+
+def MolToImage(mol, size=(300, 300), highlightAtoms=None, legend="", **kw):
+    _need_mol(mol, "rdkit.Chem.Draw.MolToImage", "MolToImage(mol, size=(300, 300), ...)")
+    svg = _svg(mol, size, highlightAtoms, legend)
+    js.mostraSvg(svg, "")
+    return _Image(svg, size)
+
+def MolToFile(mol, filename, size=(300, 300), highlightAtoms=None, legend="", **kw):
+    _need_mol(mol, "rdkit.Chem.Draw.MolToFile", "MolToFile(mol, filename, size=(300, 300), ...)")
+    js.mostraSvg(_svg(mol, size, highlightAtoms, legend), f"salvata come {filename}")
+
+def MolsToGridImage(mols, molsPerRow=3, subImgSize=(200, 200), legends=None, highlightAtomLists=None, **kw):
+    mols = list(mols)
+    for i, m in enumerate(mols):
+        if m is not None:
+            hl = highlightAtomLists[i] if highlightAtomLists else None
+            lg = legends[i] if legends and i < len(legends) else ""
+            js.mostraSvg(_svg(m, subImgSize, hl, lg), "")
+    return _Image("", (subImgSize[0] * molsPerRow, subImgSize[1]))
+
+class _Logger:
+    @staticmethod
+    def logger(): return _Logger()
+    def setLevel(self, *a): pass
+def DisableLog(name): R.disable_logging()
+def EnableLog(name): R.enable_logging()
+
+rdkit = _mod("rdkit", __version__="2026.09.3", __path__=[])
+_chem_names = dict(MolFromSmiles=MolFromSmiles, MolFromSmarts=MolFromSmarts, MolFromMolBlock=MolFromMolBlock,
+    MolToSmiles=MolToSmiles, MolToSmarts=MolToSmarts, MolToMolBlock=MolToMolBlock, MolToInchi=MolToInchi,
+    MolToInchiKey=MolToInchiKey, CanonSmiles=CanonSmiles, AddHs=AddHs, RemoveHs=RemoveHs, SanitizeMol=SanitizeMol,
+    Mol=Mol, Atom=Atom, Bond=Bond)
+Chem = _mod("rdkit.Chem", __path__=[], **_chem_names)
+desc = dict(MolWt=MolWt, ExactMolWt=ExactMolWt, MolLogP=MolLogP, MolMR=MolMR, TPSA=TPSA, FractionCSP3=FractionCSP3,
+    NumHDonors=NumHDonors, NumHAcceptors=NumHAcceptors, NumRotatableBonds=NumRotatableBonds,
+    HeavyAtomCount=HeavyAtomCount, RingCount=RingCount, NumAromaticRings=NumAromaticRings, NumHeteroatoms=NumHeteroatoms)
+Chem.Descriptors = _mod("rdkit.Chem.Descriptors", **desc)
+Chem.Crippen = _mod("rdkit.Chem.Crippen", MolLogP=MolLogP, MolMR=MolMR)
+Chem.Lipinski = _mod("rdkit.Chem.Lipinski", NumHDonors=NumHDonors, NumHAcceptors=NumHAcceptors,
+    NumRotatableBonds=NumRotatableBonds, HeavyAtomCount=HeavyAtomCount, RingCount=RingCount, NumAromaticRings=NumAromaticRings)
+Chem.rdMolDescriptors = _mod("rdkit.Chem.rdMolDescriptors", CalcMolFormula=CalcMolFormula, CalcExactMolWt=ExactMolWt,
+    CalcTPSA=TPSA, CalcNumHBD=NumHDonors, CalcNumHBA=NumHAcceptors, CalcCrippenDescriptors=lambda m: (MolLogP(m), MolMR(m)))
+Chem.rdChemReactions = _mod("rdkit.Chem.rdChemReactions", ReactionFromSmarts=ReactionFromSmarts, ChemicalReaction=ChemicalReaction)
+Chem.AllChem = _mod("rdkit.Chem.AllChem", ReactionFromSmarts=ReactionFromSmarts, ChemicalReaction=ChemicalReaction,
+    **_chem_names)
+Chem.Draw = _mod("rdkit.Chem.Draw", MolToImage=MolToImage, MolToFile=MolToFile, MolsToGridImage=MolsToGridImage)
+rdkit.Chem = Chem
+rdkit.RDLogger = _mod("rdkit.RDLogger", DisableLog=DisableLog, EnableLog=EnableLog, logger=_Logger.logger)
+
+FN = "palestra.py"
+def esegui(code):
+    _log.clear_buffer()
+    linecache.cache[FN] = (len(code), None, [l + "\n" for l in code.splitlines()], FN)
+    ns = {"__name__": "__main__"}
+    try:
+        exec(compile(code, FN, "exec"), ns)
+    except SyntaxError as e:
+        sys.stderr.write("".join(traceback.format_exception_only(type(e), e)))
+    except BaseException as e:
+        fr = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == FN]
+        lines = ["Traceback (most recent call last):\n"] + traceback.format_list(fr)
+        sys.stderr.write("".join(lines) + "".join(traceback.format_exception_only(type(e), e)))
+    finally:
+        _flush()
+
+def disegna(smi, w=150, h=110):
+    jm = R.get_mol(smi)
+    _log.clear_buffer()
+    return "" if _null(jm) else jm.get_svg(w, h)
+</script>
+<script>
+{
+const L = [
+ {t:"SMILES e numero di atomi", lead:"MolFromSmiles, SMILES canonico, GetNumAtoms.",
+  mols:[["CC(=O)O","acido acetico"]],
+  ex:[
+   ["1.1","Crea l'oggetto molecola dell'acido acetico dallo SMILES \"CC(=O)O\".",
+    ["Prima di usare una funzione di RDKit devi importare il modulo che la contiene: si chiama Chem e sta dentro il pacchetto rdkit.",
+     "MolFromSmiles riceve una stringa, quindi lo SMILES va tra virgolette. Salva il risultato in una variabile: ti servirà dopo.",
+     "Stampa la variabile: se vedi un oggetto Mol è andata bene, se vedi None lo SMILES non è stato letto."]],
+   ["1.2","Scrivi un secondo SMILES dell'acido acetico che INIZIA da un ossigeno e crea anche da questo una molecola.",
+    ["Guarda il disegno: ci sono due ossigeni. Scegline uno e scrivi gli atomi nell'ordine in cui li incontri camminando lungo i legami.",
+     "Quando da un atomo partono due strade, una la scrivi tra parentesi tonde e l'altra subito dopo.",
+     "Il doppio legame si indica con = esattamente tra i due atomi che unisce, nel punto in cui lo attraversi."]],
+   ["1.3","Stampa lo SMILES canonico di entrambe le molecole. Sono uguali? Perché?",
+    ["MolToSmiles vuole l'oggetto molecola, non la stringa che hai scritto tu.",
+     "Per confrontare due stringhe Python ha un operatore che restituisce True o False.",
+     "Pensa al significato di 'canonico': uno SMILES unico per ogni molecola, qualunque sia l'atomo da cui hai iniziato a scriverla."]],
+   ["1.4","Stampa il numero di atomi di entrambe. Quanti ne ti aspetti per C₂H₄O₂? Il numero stampato coincide? Se no, quali mancano?",
+    ["GetNumAtoms è un metodo: si chiama sull'oggetto molecola, con il punto e le parentesi.",
+     "Conta a mano: C₂H₄O₂ ha 8 atomi. Quanti ne conta RDKit? Quali atomi mancano all'appello?",
+     "Gli idrogeni sono impliciti e non fanno parte del grafo. In Chem c'è una funzione che li aggiunge (il nome inizia con Add): conta di nuovo dopo averla usata."]],
+   ["1.5","Bonus: prova MolFromSmiles con uno SMILES sbagliato (es. \"C(C\"). Cosa restituisce? Come te ne accorgi nel codice?",
+    ["Stampa direttamente quello che restituisce MolFromSmiles con lo SMILES sbagliato.",
+     "Nell'output compare un messaggio rosso: è RDKit che ti dice in che posizione ha trovato l'errore.",
+     "In Python si controlla se una variabile è None con un confronto che usa la parola is."]]
+  ]},
+ {t:"Descrittori", lead:"Massa molare, logP e altri numeri calcolati dalla struttura.",
+  mols:[["CC(=O)O","acido acetico"],["CCO","etanolo"],["CCCCCC","esano"],["c1ccccc1","benzene"]],
+  ex:[
+   ["2.1","Calcola la massa molare dell'acido acetico e confrontala con quella che calcoleresti a mano dalla tavola periodica.",
+    ["I descrittori stanno nel modulo Descriptors, dentro rdkit.Chem: va importato a parte.",
+     "La funzione per la massa molare si chiama come l'abbreviazione inglese di molecular weight.",
+     "A mano: 2·12,011 + 4·1,008 + 2·15,999. Fino a quale decimale coincide?"]],
+   ["2.2","Calcola il logP (Crippen) di acido acetico, etanolo, esano e benzene. Ordinali dal più idrofilo al più lipofilo: torna con la tua intuizione?",
+    ["Il logP di Crippen è in Descriptors (o nel modulo Crippen) e il suo nome inizia con Mol.",
+     "Per non ripetere quattro volte lo stesso codice, metti gli SMILES in una lista e usa un ciclo for.",
+     "logP alto vuol dire più lipofilo. Ti aspetti l'esano sopra o sotto il benzene? Perché?"]],
+   ["2.3","Che differenza c'è tra MolWt ed ExactMolWt? Stampa entrambi per lo stesso composto e spiega la differenza.",
+    ["Entrambe le funzioni sono in Descriptors; una ha la parola Exact nel nome.",
+     "Pensa alla differenza tra massa atomica media (tavola periodica) e massa dell'isotopo più abbondante (spettrometria di massa)."]]
+  ]},
+ {t:"SMARTS e sottostrutture", lead:"Cercare gruppi funzionali dentro le molecole.",
+  mols:[["CC(=O)O","acido acetico"],["CCO","etanolo"],["CCOC(C)=O","acetato di etile"],["OC(=O)c1ccccc1","acido benzoico"],["OCC(O)CO","glicerolo"]],
+  ex:[
+   ["3.1","Scrivi uno SMARTS per il gruppo carbossilico e verifica se è presente in: acido acetico, etanolo, acetato di etile, acido benzoico.",
+    ["Uno SMARTS diventa una molecola-modello con una funzione simile a MolFromSmiles, ma con un'altra parola finale.",
+     "Il carbonile si scrive come in uno SMILES: un carbonio con =O. Poi serve l'altro ossigeno legato allo stesso carbonio.",
+     "Per sapere se il gruppo c'è chiedilo alla molecola (non al modello), con un metodo il cui nome inizia con Has."]],
+   ["3.2","Lo SMARTS di 3.1 riconosce anche l'estere? Modificalo in modo che trovi SOLO gli acidi (OH legato al C=O).",
+    ["Nell'estere l'ossigeno singolo è legato a due carboni, nell'acido porta un idrogeno.",
+     "In SMARTS le proprietà di un atomo si scrivono tra parentesi quadre: c'è un simbolo per dire 'con un idrogeno attaccato'."]],
+   ["3.3","Conta quanti gruppi ossidrile ci sono nel glicerolo (OCC(O)CO) e stampa gli indici degli atomi trovati.",
+    ["Il metodo che restituisce tutte le corrispondenze ha 'Matches' al plurale nel nome.",
+     "Il risultato è una tupla di tuple: la sua lunghezza è il numero di gruppi trovati.",
+     "Per vederli evidenziati, Draw.MolToImage accetta highlightAtoms con una lista di indici."]]
+  ]},
+ {t:"Reaction SMARTS", lead:"Descrivere una reazione e applicarla alle molecole.",
+  mols:[["CC(=O)O","acido acetico"],["CCO","etanolo"],["OC(=O)c1ccccc1","acido benzoico"],["CO","metanolo"]],
+  ex:[
+   ["4.1","Scrivi una reaction SMARTS per l'esterificazione di Fischer: acido carbossilico + alcol → estere (+ acqua, se vuoi).",
+    ["Una reaction SMARTS ha la forma reagenti>>prodotti, con i reagenti separati da un punto.",
+     "Numera gli atomi che si conservano (mappatura) con :1, :2… dentro le parentesi quadre, con gli stessi numeri a sinistra e a destra.",
+     "Quale ossigeno resta nell'estere: quello dell'acido o quello dell'alcol? Il meccanismo di Fischer ti dà la risposta."]],
+   ["4.2","Applicala ad acido acetico + etanolo e stampa lo SMILES del prodotto. Ottieni l'acetato di etile?",
+    ["La funzione che crea la reazione è in AllChem e il suo nome inizia con ReactionFrom.",
+     "RunReactants vuole una tupla di molecole, nello stesso ordine dei reagenti dello SMARTS.",
+     "Il risultato è una tupla di tuple: il primo prodotto del primo esito sta in [0][0]."]],
+   ["4.3","Applicala ad acido benzoico + metanolo. Ricordati di sanificare il prodotto prima di convertirlo in SMILES.",
+    ["Riusa la stessa reazione: cambiano solo le molecole che le passi.",
+     "Chem.SanitizeMol modifica la molecola sul posto: chiamala sul prodotto prima di MolToSmiles."]]
+  ]},
+ {t:"Liste, filtri e pandas", lead:"Lavorare con tante molecole insieme. Al primo uso pandas si scarica: serve qualche secondo.",
+  mols:[],
+  ex:[
+   ["5.1","Crea una lista di almeno 8 SMILES (acidi, alcoli, aromatici…) e trasformala in una lista di molecole, scartando quelli non validi.",
+    ["Parti da una lista di stringhe e prepara una seconda lista vuota per le molecole.",
+     "Nel ciclo, aggiungi alla lista solo se MolFromSmiles non ha restituito None. Metti di proposito uno SMILES sbagliato per verificare che il filtro funzioni."]],
+   ["5.2","Costruisci un DataFrame pandas con colonne: smiles, smiles_canonico, n_atomi, MolWt, logP.",
+    ["pandas di solito si importa con il nome breve pd.",
+     "Un DataFrame si può creare da una lista di dizionari: un dizionario per molecola, con le chiavi uguali ai nomi delle colonne.",
+     "Gli oggetti molecola non servono nel DataFrame: bastano i valori calcolati."]],
+   ["5.3","Filtra le molecole con MolWt < 100 e logP < 1, e quelle che contengono un gruppo carbossilico (usa lo SMARTS della lezione 3).",
+    ["In pandas si filtra con df[condizione], dove la condizione è un confronto su una colonna.",
+     "Per unire due condizioni usa & e metti ciascuna tra parentesi tonde.",
+     "Per il gruppo carbossilico, aggiungi una colonna True/False calcolata con HasSubstructMatch e poi filtra su quella."]],
+   ["5.4","Ordina il DataFrame per logP e salvalo in un file CSV.",
+    ["Il metodo per ordinare inizia con sort_values.",
+     "to_csv scrive il file; con index=False eviti la colonna dei numeri di riga. Qui il file resta nella memoria della pagina: rileggilo con open() e stampalo per vederne il contenuto."]]
+  ]}
+];
+const K = "palestra-rdkit:v1:";
+const store = {get(k,d){try{const v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v)}catch{return d}},
+  set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch{}}};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const code = $("code"), out = $("out"), gut = $("gut"), status = $("status"), runBtn = $("run");
+let cur = 0, py = null, ready = false, outText = "";
+
+function lessonFromHash(){const m=/^#lezione-([1-5])$/.exec(location.hash);return m?+m[1]-1:store.get("last",0)}
+function renderNav(){
+  const nav=$("nav");
+  nav.innerHTML = L.map((l,i)=>`<a href="#lezione-${i+1}"${i===cur?' aria-current="page"':""}>${i+1}. ${esc(l.t)}</a>`).join("");
+  const a=nav.querySelector("[aria-current]"); nav.scrollLeft=a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2;
+}
+function renderSide(){
+  const l = L[cur], seen = store.get("hints",{});
+  $("side").innerHTML = `<h2>Lezione ${cur+1}: ${esc(l.t)}</h2><p class="lead">${esc(l.lead)}</p><button type="button" class="jump hb" id="jump">Vai all'editor ↓</button>`+
+   (l.mols.length?`<div class="mols" id="mols">${l.mols.map(m=>`<figure data-s="${esc(m[0])}"><div class="pic"></div>${esc(m[1])}</figure>`).join("")}</div>`:"")+
+   l.ex.map(([n,txt,h])=>{const k=seen[n]||0;return `<div class="ex"><h3>Esercizio ${n}</h3><p>${esc(txt)}</p>`+
+     h.slice(0,k).map((x,j)=>`<div class="hint"><b>Indizio ${j+1}.</b> ${esc(x)}</div>`).join("")+
+     (k<h.length?`<button class="hb" data-h="${n}">Mostra un indizio (${k}/${h.length})</button>`:`<span class="note">Indizi finiti: se sei ancora bloccato, scrivimi in chat.</span>`)+`</div>`}).join("");
+  drawRefs();
+}
+function drawRefs(){
+  if(!ready) return;
+  for(const f of document.querySelectorAll("#mols figure")){
+    const p=f.querySelector(".pic"); if(p.dataset.done) continue;
+    p.innerHTML = py.globals.get("disegna")(f.dataset.s); p.dataset.done=1;
+  }
+}
+function lines(){const n=code.value.split("\n").length;gut.textContent=Array.from({length:n},(_,i)=>i+1).join("\n")}
+function load(){
+  cur = lessonFromHash(); store.set("last",cur);
+  code.value = store.get("code"+cur, `# Lezione ${cur+1}: scrivi qui il tuo codice\n`);
+  lines(); renderNav(); renderSide();
+}
+function add(txt, cls){
+  if(out.querySelector(".i:only-child")) out.textContent="";
+  const s=document.createElement("span"); if(cls) s.className=cls; s.textContent=txt; out.appendChild(s);
+  outText += txt;
+}
+window.mostraSvg = (svg, cap) => {
+  if(out.querySelector(".i:only-child")) out.textContent="";
+  const f=document.createElement("figure"); f.innerHTML=svg;
+  if(cap){const c=document.createElement("figcaption");c.textContent=cap;f.appendChild(c)}
+  out.appendChild(f); out.appendChild(document.createTextNode("\n"));
+  outText += `[disegno${cap?": "+cap:""}]\n`;
+};
+async function run(){
+  if(!ready) return;
+  runBtn.disabled=true; out.textContent=""; outText="";
+  const src = code.value;
+  try{
+    if(/\b(pandas|numpy)\b/.test(src)){status.textContent="Carico pandas… (solo la prima volta)";await py.loadPackagesFromImports(src)}
+    status.innerHTML="<b>In esecuzione…</b>";
+    await new Promise(r=>setTimeout(r,20));
+    py.globals.get("esegui")(src);
+  }catch(e){add(String(e)+"\n","e")}
+  if(!out.childNodes.length) add("(nessun output: hai usato print?)\n","i");
+  status.innerHTML="<b>Pronto.</b> RDKit 2026.09.3 attivo";
+  runBtn.disabled=false;
+}
+code.addEventListener("input",()=>{lines();store.set("code"+cur,code.value)});
+code.addEventListener("scroll",()=>{gut.scrollTop=code.scrollTop});
+code.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}
+  else if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();ins("    ")}
+});
+function ins(t){
+  const a=code.selectionStart,b=code.selectionEnd;
+  code.setRangeText(t,a,b,"end");
+  if(t.length===2&&"()[]\"\"''".includes(t)){code.selectionStart=code.selectionEnd=a+1}
+  code.dispatchEvent(new Event("input"));
+}
+const keys=[["Tab","    "],["( )","()"],["[ ]","[]"],['" "','""'],["=","="],[".","."],[",",","],[":",":"],["_","_"],["#","# "],[">>",">>"]];
+$("keys").innerHTML=keys.map(([l],i)=>`<button type="button" data-k="${i}">${esc(l)}</button>`).join("");
+$("keys").addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();code.focus();ins(keys[+b.dataset.k][1])});
+$("keys").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&e.detail===0){code.focus();ins(keys[+b.dataset.k][1])}});
+$("side").addEventListener("click",e=>{
+  if(e.target.id==="jump"){code.scrollIntoView({block:"start"});code.focus({preventScroll:true});return}
+  const b=e.target.closest("[data-h]"); if(!b) return;
+  const s=store.get("hints",{}); s[b.dataset.h]=(s[b.dataset.h]||0)+1; store.set("hints",s); renderSide();
+});
+runBtn.addEventListener("click",run);
+$("clear").addEventListener("click",()=>{out.textContent="";outText=""});
+$("copy").addEventListener("click",async()=>{
+  const t=`Lezione ${cur+1}, il mio codice:\n\`\`\`python\n${code.value}\n\`\`\`\nOutput:\n\`\`\`\n${outText||"(non ancora eseguito)"}\`\`\``;
+  try{await navigator.clipboard.writeText(t);$("copy").textContent="Copiato ✓"}catch{
+    code.select();$("copy").textContent="Copia non riuscita: seleziona e copia a mano"}
+  setTimeout(()=>$("copy").textContent="Copia codice e risultato",2500);
+});
+window.addEventListener("hashchange",load);
+load();
+
+(async()=>{
+  try{
+    status.textContent="Scarico RDKit (circa 7 MB)…";
+    const rdkitP = initRDKitModule({locateFile:f=>"https://cdn.jsdelivr.net/npm/@rdkit/rdkit@2026.9.3/dist/"+f});
+    status.textContent="Scarico Python e RDKit (circa 15 MB, solo la prima volta è lento)…";
+    const [R, P] = await Promise.all([rdkitP, loadPyodide()]);
+    window.RDKitLib = R; py = P;
+    py.setStdout({batched:s=>add(s+"\n")});
+    py.setStderr({batched:s=>add(s+"\n","e")});
+    py.runPython($("shim").textContent);
+    ready=true; runBtn.disabled=false;
+    status.innerHTML="<b>Pronto.</b> RDKit 2026.09.3 attivo";
+    drawRefs();
+  }catch(e){
+    status.textContent="Non sono riuscito a caricare Python o RDKit: controlla la connessione e ricarica la pagina. ("+e+")";
+  }
+})();
+}
+</script>
+</body>
+</html>
